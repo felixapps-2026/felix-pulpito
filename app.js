@@ -39,7 +39,7 @@ function ratio(){return area.scrollTop/Math.max(1,area.scrollHeight-area.clientH
 function restorePos(key){const saved=current?.positions?.[key]||0;requestAnimationFrame(()=>{if(current&&modeKey()===key){if(partsActive){restorePartScroll();return}area.scrollTop=saved*Math.max(0,area.scrollHeight-area.clientHeight);updateProgress()}})}
 function savePosition(){if(!current)return;recordReadingPosition();const s=current;clearTimeout(saveTimeout);saveTimeout=setTimeout(()=>put(s).catch(()=>toast('No se pudo guardar la posición.')),400)}
 function currentOutline(){if(partsActive&&parts.length)return Math.max(0,outlineItems.findIndex(x=>parts[activePart]?.nodes.some(n=>n.id===x.id)));let idx=0;const top=area.getBoundingClientRect().top+40;outlineItems.forEach((x,i)=>{const target=document.getElementById(x.id);if(target&&target.getBoundingClientRect().top<=top)idx=i});return idx}
-function renderOutline(){const list=$('outlineList');list.replaceChildren();outlineItems.forEach((x,i)=>{const b=el('button','outline-jump',x.label);b.style.paddingLeft=8+Math.min(2,Math.max(0,(x.level||1)-1))*8+'px';b.dataset.index=i;b.onclick=()=>{jump(i);if(innerWidth<850)$('outline').hidden=true};list.append(b)});setupParts();decorateReferences();updateProgress()}
+function renderOutline(){enrichOutline();const list=$('outlineList');list.replaceChildren();outlineItems.forEach((x,i)=>{const b=el('button','outline-jump',x.label);b.style.paddingLeft=8+Math.min(2,Math.max(0,(x.level||1)-1))*8+'px';b.dataset.index=i;b.onclick=()=>{jump(i);if(innerWidth<850)$('outline').hidden=true};list.append(b)});setupParts();decorateReferences();updateProgress()}
 function jump(i){stopAuto();const item=outlineItems[i];if(item){const target=document.getElementById(item.id);if(target){if(partsActive){const index=partFor(target);if(index>=0){showPart(index);return}}area.scrollTo({top:area.scrollTop+target.getBoundingClientRect().top-area.getBoundingClientRect().top-15,behavior:'smooth'})}}}
 function updateProgress(){if(!current)return;if(partsActive&&parts.length){partProgress();return}const pos=ratio(),progress=Math.max(0,Math.min(100,Math.round(pos*100)));$('progressText').textContent=current.type==='pdf'&&outlineItems.length?'Página '+(currentOutline()+1)+' de '+outlineItems.length:progress+'% leído';$('progressFill').style.width=progress+'%';const idx=currentOutline();qs('.outline-jump').forEach(b=>b.classList.toggle('selected',+b.dataset.index===idx));const sections=prefs.stepMode==='section'&&outlineItems.length>1;$('prev').disabled=sections?idx===0:area.scrollTop<2;$('next').disabled=sections?idx>=outlineItems.length-1:area.scrollTop>=area.scrollHeight-area.clientHeight-2;const label=outlineItems[idx]?.label;$('sectionNow').hidden=!label;$('sectionNow').textContent=label||'';}
 area.addEventListener('scroll',()=>{updateProgress();if(!loading&&!pdfRendering){savePosition();scheduleBibleRefresh()}},{passive:true});$('prev').onclick=()=>moveReading(-1);$('next').onclick=()=>moveReading(1);
@@ -120,6 +120,19 @@ $('markForm').onsubmit=async e=>{e.preventDefault();if(!current)return;const tit
 /* Lectura por partes: el documento original permanece íntegro en IndexedDB. */
 let parts=[],activePart=0,partsActive=false,passageRef='',mainRef=null,bibleRequest=0,bibleCache={},referenceContext=null;
 function resetParts(){parts=[];activePart=0;partsActive=false;$('partBar').hidden=true;$('partsBtn').setAttribute('aria-pressed','false');$('partsBtn').textContent='Por partes'}
+function enrichOutline(){
+ if(current?.type!=='docx')return;
+ const old=new Map(outlineItems.map(x=>[x.id,x])),ordered=[];
+ for(const [i,node] of [...paper.children].entries()){
+ let item=old.get(node.id);if(item){ordered.push(item);continue}
+ if(node.tagName!=='P')continue;
+ const text=node.textContent.trim().replace(/\s+/g,' '),numbered=text.match(/^(?:[IVXLCDM]+[.)]|\d{1,2}[.)])\s+(.+)/i),label=text.match(/^(Introducci[oó]n|Conclusi[oó]n|Reflexi[oó]n)\s*[:.]\s*/i);
+ const letters=(numbered?.[1]||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/[^\p{L}]/gu,'');
+ const upper=letters.length>=5&&letters===letters.toLocaleUpperCase('es');
+ if(label||numbered&&upper&&text.length<=200){node.id='auto-section-'+i;node.classList.add('outline-auto-title');ordered.push({id:node.id,label:label?label[1]:text,level:2})}
+ }
+ if(ordered.length)outlineItems=ordered;
+}
 function setupParts(){
  parts=[];let group=null;
  for(const node of paper.children){const heading=outlineItems.find(x=>x.id===node.id);
