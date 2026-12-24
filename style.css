@@ -18,3 +18,20 @@
 @media(max-width:640px){.preach-tools #partsBtn,.preach-tools #bibleBtn{font-size:11px}.preach-tools{justify-content:flex-start}.part-bar select{padding:4px}.bible-panel .bible-label{font-size:11px}}
 
 .paper .outline-auto-title{scroll-margin-top:15px}.paper .outline-auto-title:has(.bible-inline){overflow-wrap:anywhere}
+
+/* Presentación didáctica y colores */
+:root{--point-color:#1c6a78;--point-ink:#fff;--point-tint:#1c6a7817;--theme-ink:#fff}
+.primary{background:var(--accent);color:var(--theme-ink,#fff)}body.dark .primary{color:var(--theme-ink,#fff)}
+.reader-tools{background:color-mix(in srgb,var(--accent) 35%,#101e34)}
+.reader .paper .main-point{background:var(--point-color);color:var(--point-ink);border:0;border-radius:8px;padding:.55em .65em;font-weight:800;line-height:1.3;margin:1em 0 .6em}
+.reader .paper .main-point *{color:inherit!important}.reader .paper .main-point .bible-inline{background:#ffffff27;border-color:currentColor}
+.reader .paper .main-point:first-child{margin-top:0}
+.paper .part-role{border-left:3px solid var(--point-color);padding-left:.65em}.paper .part-role strong{color:inherit}
+.paper.didactic-cards{background:transparent;box-shadow:none;padding:8px 0;width:min(100%,940px)}
+.paper.didactic-cards>.part-card-node:not([hidden]){background:var(--paper);padding:.2em clamp(14px,4vw,44px);margin:0;border-inline:1px solid #84909844;max-width:100%}
+.paper.didactic-cards>.part-card-start:not([hidden]){margin-top:18px;border-top:1px solid #84909844;border-radius:12px 12px 0 0;padding-top:.85em}
+.paper.didactic-cards>.part-card-end:not([hidden]){padding-bottom:.85em;border-bottom:1px solid #84909844;border-radius:0 0 12px 12px}
+.paper.didactic-cards>.part-card-start.part-card-end:not([hidden]){border-radius:12px}
+.paper.didactic-cards>.main-point:not([hidden]){background:var(--point-color);color:var(--point-ink);margin:18px 0 0;border-radius:12px 12px 0 0;padding:.7em clamp(14px,4vw,44px)}
+.bible-pdf,.grammar-panel{border:1px solid #84909855;border-radius:9px;padding:9px;display:flex;flex-direction:column;gap:8px}.bible-pdf-nav{display:flex;align-items:center;gap:6px}.bible-pdf-nav label{flex:1;display:flex;align-items:center;gap:5px;font-size:12px}.bible-pdf-nav input{max-width:75px}.bible-pdf-canvas{overflow:auto;max-height:45vh;background:#d8dde2;border:1px solid #84909844;border-radius:6px}.bible-pdf-canvas canvas{display:block;max-width:100%;height:auto;background:white;margin:auto}.grammar-panel textarea,.bible-pdf textarea{width:100%;font-size:14px;line-height:1.45}.grammar-clause{padding:9px;border-left:3px solid var(--point-color);background:var(--point-tint);margin:7px 0;border-radius:5px;font-size:14px}.grammar-clause small{display:block;font-size:12px;margin-top:5px;line-height:1.4}.grammar-clause mark{background:#e8d47b;color:#222;border-radius:2px}.grammar-clause strong{font-weight:750}.bible-import .setting-actions{margin-top:6px;gap:5px}#themeCustom,#pointColor{width:100%;height:36px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+@media(max-width:640px){.paper.didactic-cards{padding:0 2px}.paper.didactic-cards>.main-point{padding:.6em 14px}.bible-panel .bible-pdf-canvas{max-height:33vh}}
