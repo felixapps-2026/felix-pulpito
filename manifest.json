@@ -1,10 +1,10 @@
 {
-  "id": "/felix-pulpito/",
+  "id": "https://felixapps-2026.github.io/felix-pulpito/?app=felix-pulpito",
   "name": "Felix Púlpito",
   "short_name": "Felix Púlpito",
   "description": "Biblioteca y lector de prédicas de Felix Apps",
   "lang": "es",
-  "start_url": "/felix-pulpito/",
+  "start_url": "/felix-pulpito/?source=pwa",
   "scope": "/felix-pulpito/",
   "display": "standalone",
   "background_color": "#101e34",
