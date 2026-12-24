@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101e34"><meta name="description" content="Tu biblioteca de prédicas y compañero de lectura en el púlpito.">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><link rel="stylesheet" href="./style.css">
+<title>Felix Púlpito</title>
+</head>
+<body>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="app" class="shell">
+<aside class="sidebar">
+  <div class="brand"><img src="./icons/icon-192.png" alt=""><div><strong>Felix Púlpito</strong><small>Felix Apps</small></div></div>
+  <button id="importSide" class="primary add-btn"><span class="plus">+</span> Importar prédicas</button>
+  <nav aria-label="Biblioteca">
+  <button class="nav active" data-view="all"><span data-icon="library"></span> Todas las prédicas <b id="allCount"></b></button>
+  <button class="nav" data-view="favorites"><span data-icon="star"></span> Favoritas <b id="favCount"></b></button>
+  <button class="nav" data-view="recent"><span data-icon="clock"></span> Recientes</button>
+  </nav>
+  <div class="sidebar-bottom"><button class="nav" id="settingsBtn"><span data-icon="settings"></span> Configuración</button><div id="offlineStatus" class="status"><span></span> Guardado en este dispositivo</div></div>
+</aside>
+<main class="workspace">
+<header class="topbar"><div class="mobile-brand"><img src="./icons/icon-192.png" alt=""><strong>Felix Púlpito</strong></div><div class="crumb">Mi biblioteca</div>
+<button class="icon-btn" id="mobileSettings" aria-label="Configuración"><span data-icon="settings"></span></button><button class="secondary desktop" id="backupBtn"><span data-icon="download"></span> Respaldo</button></header>
+<section class="welcome"><div><p id="today" class="eyebrow"></p><h1 id="pageTitle">Mis prédicas</h1><p>Prepara tu mensaje. Predica con confianza.</p></div><button class="primary" id="importTop"><span class="plus">+</span> Importar</button></section>
+<section id="resumeCard" class="resume" hidden></section>
+<section class="filters"><label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Buscar por título, texto bíblico o tema…" aria-label="Buscar prédicas"></label><select id="sort" aria-label="Orden de prédicas"><option value="newest">Más recientes</option><option value="title">Título A–Z</option><option value="opened">Última lectura</option></select></section>
+<nav class="mobile-tabs" aria-label="Filtrar prédicas"><button class="active" data-view="all">Todas</button><button data-view="favorites">Favoritas</button><button data-view="recent">Recientes</button></nav>
+<div class="section-title"><h2 id="listTitle">Biblioteca</h2><span id="countLabel"></span></div>
+<section id="cards" class="cards" aria-live="polite"></section>
+</main>
+</div>
+<input type="file" id="files" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden>
+<input type="file" id="restoreInput" accept=".json" hidden>
+<section id="reader" class="reader" hidden>
+<header class="reader-top"><button class="reader-button" id="back" aria-label="Volver a biblioteca"><span data-icon="back"></span><span class="desktop">Biblioteca</span></button><div class="reader-title"><strong id="readerTitle"></strong><small id="readerMeta"></small></div><button class="reader-button" id="timerToggle" title="Iniciar o pausar cronómetro"><span data-icon="clock"></span><b id="timer">00:00</b></button><button class="reader-button" id="focusBtn" title="Modo púlpito"><span data-icon="expand"></span><span class="desktop">Púlpito</span></button></header>
+<div class="reader-tools"><button class="reader-button" id="outlineBtn"><span data-icon="list"></span> <span class="desktop">Bosquejo</span></button><div class="tool-group"><button class="reader-button" id="fontDown" title="Reducir tamaño">A−</button><button class="reader-button" id="fontUp" title="Aumentar tamaño">A+</button><button class="reader-button" id="spacingBtn" title="Interlineado">↕ <span id="spacingText">1.6</span></button></div><button class="reader-button" id="themeBtn" title="Cambiar tema"><span data-icon="sun"></span><span class="desktop">Tema</span></button><button class="reader-button" id="modeBtn" hidden></button><button class="reader-button" id="notesBtn"><span data-icon="note"></span><span class="desktop">Notas</span></button><button class="reader-button" id="wakeBtn" title="Mantener pantalla encendida"><span data-icon="bolt"></span></button><button class="reader-button" id="resetTimer" title="Reiniciar cronómetro"><span data-icon="reset"></span></button></div>
+<div class="reader-body"><aside id="outline" class="outline" hidden><div class="panel-head"><h3>Guía del mensaje</h3><button class="reader-button" id="closeOutline" aria-label="Cerrar bosquejo">×</button></div><div id="outlineList"></div></aside>
+<div id="scrollArea" tabindex="0" aria-label="Contenido de la prédica"><div id="paper" class="paper"></div></div>
+<aside id="notePanel" class="outline notes-panel" hidden><div class="panel-head"><h3>Mis notas</h3><button id="closeNotes" class="reader-button" aria-label="Cerrar notas">×</button></div><textarea id="notes" placeholder="Escribe recordatorios, aplicaciones o ideas para esta prédica…"></textarea><small>Se guardan automáticamente.</small></aside></div>
+<footer class="reader-footer"><button class="reader-button" id="prev"><span data-icon="back"></span> <span>Anterior</span></button><div class="progress-wrap"><div id="progressText">0%</div><div class="progress-track"><div id="progressFill"></div></div></div><button class="reader-button" id="next"><span>Siguiente</span> <span data-icon="forward"></span></button></footer>
+</section>
+<dialog id="details"><form id="detailsForm"><div class="modal-head"><h2>Datos de la prédica</h2><button type="button" class="icon-btn" data-close="details" aria-label="Cerrar">×</button></div><label>Título<input id="editTitle" required maxlength="180"></label><label>Texto bíblico<input id="editVerse" placeholder="Ej. Filipenses 2:3–8"></label><label>Tema o categoría<input id="editCategory" placeholder="Ej. Humildad, oración"></label><label>Fecha de predicación<input id="editDate" type="date"></label><div class="modal-actions"><button type="button" class="secondary" data-close="details">Cancelar</button><button class="primary" type="submit">Guardar cambios</button></div></form></dialog>
+<dialog id="settings"><div class="modal-head"><h2>Configuración</h2><button class="icon-btn" data-close="settings" aria-label="Cerrar">×</button></div><label>Tema de la aplicación<select id="appTheme"><option value="light">Claro</option><option value="dark">Oscuro</option></select></label><label>Tema de lectura<select id="readerTheme"><option value="ivory">Blanco hueso</option><option value="light">Blanco</option><option value="dark">Oscuro</option><option value="sepia">Sepia</option></select></label><label>Tamaño de lectura<input id="fontSetting" type="range" min="18" max="48" step="2"><span id="fontVal"></span></label><div class="setting-actions"><button class="secondary" id="exportData"><span data-icon="download"></span> Exportar respaldo</button><button class="secondary" id="restoreData"><span data-icon="upload"></span> Restaurar respaldo</button></div><p class="muted">Tus archivos permanecen en este navegador. Haz respaldos para conservarlos o moverlos a otro dispositivo.</p><p id="cacheStatus" class="muted">Preparando lectura sin conexión…</p><button class="primary" data-close="settings">Listo</button></dialog>
+<dialog id="confirm"><div class="modal-head"><h2>Eliminar prédica</h2></div><p id="confirmText"></p><div class="modal-actions"><button class="secondary" data-close="confirm">Cancelar</button><button class="danger" id="deleteConfirm">Eliminar</button></div></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
