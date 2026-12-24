@@ -111,3 +111,17 @@
 
 .source-paper-btn{min-height:32px;padding:7px 12px;font-size:12px;margin:9px 0 2px}
 @media(max-width:460px){.view-strip label{font-size:0;gap:0}.view-strip select{max-width:145px;font-size:11px}.view-strip{gap:4px}.view-action{padding:5px 6px}}
+
+/* Tamaños de presentación: viewport proporcional, texto desplazable sin recortar partes. */
+.slide-stage{flex:1;min-width:0;min-height:0;display:flex;container-type:size;align-items:stretch;justify-content:stretch;overflow:hidden}
+.slide-stage #scrollArea{width:100%;min-height:0}
+.slide-stage.slide-active{align-items:center;justify-content:center;padding:8px;--slide-ratio:1.777777778;--slide-aspect:16/9}
+.slide-stage.slide-active[data-aspect=standard]{--slide-ratio:1.333333333;--slide-aspect:4/3}
+.slide-stage.slide-active #scrollArea{box-sizing:border-box;flex:none;width:min(100cqw,calc(100cqh * var(--slide-ratio)));aspect-ratio:var(--slide-aspect);max-height:100%;padding:0;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:5px;background:var(--paper);box-shadow:0 5px 18px #14213330;scrollbar-gutter:auto}
+.reader .slide-stage.slide-active #paper{box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:100%;margin:0;border:0;border-radius:0;box-shadow:none;padding:clamp(10px,2.3cqw,32px)}
+.reader .slide-stage.slide-active #paper.pdf-original{background:var(--paper);padding:5px}
+.reader .slide-stage.slide-active #paper .pdf-sheet{max-width:100%;width:100%}
+.reader .slide-stage.slide-active #paper .pdf-sheet canvas{max-width:100%;height:auto!important}
+.part-bar #partSelect{flex:1;min-width:0}.part-bar #slideAspect{flex:0 1 auto;width:auto;max-width:45%}
+@media(max-width:560px){.slide-size-label{display:none}.slide-stage.slide-active{padding:4px}.part-bar{gap:5px}.part-bar #slideAspect{max-width:45%;font-size:11px}}
+.bible-pdf-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.bible-source-note{border-left:3px solid var(--accent);padding:8px 10px;background:var(--point-tint);border-radius:4px;font-size:12px}

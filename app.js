@@ -1,4 +1,4 @@
-import {readDocx} from './docx.js?v=160';
+import {readDocx} from './docx.js?v=161';
 const $=id=>document.getElementById(id), qs=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const paths={library:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="m17 5 4 14"/>',star:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.6 2.2-2 .9-2-.9-2 3.5 1.6 1.6v2.4l-1.6 1.6 2 3.5 2-.9 2 .9.6 2.2h4l.6-2.2 2-.9 2 .9 2-3.5-1.6-1.6v-2.4l1.6-1.6-2-3.5-2 .9-2-.9L14 3Z"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',download:'<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',upload:'<path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/>',back:'<path d="m14 6-6 6 6 6"/>',forward:'<path d="m10 6 6 6-6 6"/>',expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',note:'<path d="M4 3h16v14l-4 4H4Zm12 18v-4h4M8 8h8m-8 4h8"/>',bolt:'<path d="m13 2-8 12h6l-1 8 9-12h-6Z"/>',reset:'<path d="M3 11a9 9 0 1 1 3 7M3 4v7h7"/>',file:'<path d="M5 3h9l5 5v13H5Zm9 0v6h5M8 13h8m-8 4h8"/>',edit:'<path d="m4 16 11-11 4 4L8 20H4Zm9-9 4 4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/>',book:'<path d="M12 6C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 2Zm0 0v14"/>'};
 const ico=name=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';qs('[data-icon]').forEach(el=>el.innerHTML=ico(el.dataset.icon));
@@ -208,13 +208,15 @@ function setupParts(){
  updatePartControls();
 }
 function partFor(target){return parts.findIndex(p=>p.nodes.some(n=>n===target||n.contains(target)))}
-function updatePartControls(){$('readerView').value=partsActive?'slides':cardsActive?'cards':'continuous';$('readerView').querySelector('option[value="cards"]').disabled=current?.type==='pdf';paper.classList.toggle('slide-mode',partsActive);paper.classList.toggle('didactic-cards',cardsActive&&current?.type==='docx');$('cardsBtn').classList.toggle('active',cardsActive);$('cardsBtn').setAttribute('aria-pressed',String(cardsActive));$('cardsBtn').disabled=current?.type==='pdf';$('partBar').hidden=!partsActive;$('partsBtn').setAttribute('aria-pressed',String(partsActive));$('partsBtn').textContent=partsActive?'Documento completo':'Diapositivas';$('partSelect').value=String(activePart)}
+function updatePartControls(){const stage=$('slideStage'),format=current?.slideAspect==='standard'?'standard':'wide';stage.classList.toggle('slide-active',partsActive);stage.dataset.aspect=format;$('slideAspect').value=format;$('readerView').value=partsActive?'slides':cardsActive?'cards':'continuous';$('readerView').querySelector('option[value="cards"]').disabled=current?.type==='pdf';paper.classList.toggle('slide-mode',partsActive);paper.classList.toggle('didactic-cards',cardsActive&&current?.type==='docx');$('cardsBtn').classList.toggle('active',cardsActive);$('cardsBtn').setAttribute('aria-pressed',String(cardsActive));$('cardsBtn').disabled=current?.type==='pdf';$('partBar').hidden=!partsActive;$('partsBtn').setAttribute('aria-pressed',String(partsActive));$('partsBtn').textContent=partsActive?'Documento completo':'Diapositivas';$('partSelect').value=String(activePart)}
 function showPart(index,scroll=true){if(!parts.length)return;activePart=Math.max(0,Math.min(parts.length-1,index|0));for(let i=0;i<parts.length;i++)for(const n of parts[i].nodes)n.hidden=partsActive&&i!==activePart;if(scroll)area.scrollTop=0;updatePartControls();updateProgress();if(scroll)savePosition();if(!$('biblePanel').hidden)updateBibleReferences()}
 function restorePartScroll(){const saved=current?.slidePositions?.[modeKey()];if(saved&&Number.isInteger(saved.index))showPart(saved.index,false);area.scrollTop=(Number(saved?.ratio)||0)*Math.max(0,area.scrollHeight-area.clientHeight);updateProgress()}
 function recordReadingPosition(){if(!current)return;current.positions||={};current.slideView=partsActive;current.cardsView=cardsActive;current.readerViewMode=partsActive?'slides':cardsActive?'cards':'continuous';if(partsActive&&parts.length){current.slidePositions||={};current.slidePositions[modeKey()]={index:activePart,ratio:ratio()}}else current.positions[modeKey()]=ratio()}
 function toggleParts(on=!partsActive){if(!current||!parts.length||pdfRendering)return;stopAuto();const idx=currentOutline(),target=document.getElementById(outlineItems[idx]?.id);if(on){cardsActive=false;recordReadingPosition();const visible=Array.from(paper.children).find(n=>!n.hidden&&n.getBoundingClientRect().bottom>area.getBoundingClientRect().top+10);const start=visible?partFor(visible):target?partFor(target):0;partsActive=true;showPart(Math.max(0,start));}else{const node=parts[activePart]?.nodes[0];partsActive=false;for(const p of parts)for(const n of p.nodes)n.hidden=false;updatePartControls();if(node)area.scrollTop=Math.max(0,area.scrollTop+node.getBoundingClientRect().top-area.getBoundingClientRect().top-12);updateProgress();savePosition()}}
 function partProgress(){const total=parts.length,section=parts[activePart];const remaining=area.scrollHeight-area.clientHeight-area.scrollTop>4,scrolled=area.scrollTop>4;$('progressText').textContent='Diapositiva '+(activePart+1)+' de '+total+(remaining?' · continúa abajo':'');$('progressFill').style.width=((activePart+(remaining?ratio():1))/total*100)+'%';$('prev').disabled=activePart===0&&!scrolled;$('next').disabled=activePart>=total-1&&!remaining;$('next').title=remaining?'Continuar leyendo esta diapositiva':'Siguiente diapositiva';$('prev').title=scrolled?'Subir en esta diapositiva':'Diapositiva anterior';$('sectionNow').hidden=!section;$('sectionNow').textContent=section?.label||'';const idx=currentOutline();qs('.outline-jump').forEach(b=>b.classList.toggle('selected',+b.dataset.index===idx))}
 $('partsBtn').onclick=()=>toggleParts();$('cardsBtn').onclick=()=>{if(!current||current.type!=='docx')return;stopAuto();if(partsActive)toggleParts(false);cardsActive=!cardsActive;updatePartControls();savePosition()};$('partSelect').onchange=()=>{stopAuto();showPart(Number($('partSelect').value))};
+$('slideAspect').onchange=()=>{if(!current||!partsActive)return;stopAuto();const r=ratio();current.slideAspect=$('slideAspect').value==='standard'?'standard':'wide';updatePartControls();requestAnimationFrame(()=>{area.scrollTop=r*Math.max(0,area.scrollHeight-area.clientHeight);updateProgress();savePosition()})};
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(current&&partsActive)updateProgress()}).observe(area);
 
 /* Referencias bíblicas en español. No se distribuyen traducciones protegidas. */
 const bibleBooks=[
@@ -260,10 +262,79 @@ async function updateBibleReferences(){if(!current||$('biblePanel').hidden)retur
  if(!refs.length)box.append(el('p','bible-info','No se detectaron referencias en esta parte. Escribe una arriba.'));
 }
 let selectedRef=null,passageSerial=0,lastBibleSection=null,bibleRefreshTimer;function scheduleBibleRefresh(){if($('biblePanel').hidden)return;const section=partsActive?activePart:currentOutline();if(lastBibleSection===section)return;lastBibleSection=section;clearTimeout(bibleRefreshTimer);bibleRefreshTimer=setTimeout(updateBibleReferences,180)}
+
+/* Lectura directa de la edición RVR1960 suministrada por el usuario.
+   En esta edición los números pequeños suelen estar en el margen, no al
+   comienzo exacto del verso. Conservamos las líneas originales y señalamos
+   expresamente el contexto cuando no puede aislarse el texto con certeza. */
+function rvrPageRows(content,viewport,ref,pageNo,firstPage){
+ const w=viewport.width,h=viewport.height;
+ if(Math.abs(w-422.362)>4||Math.abs(h-595.276)>4)return null;
+ const items=content.items.filter(x=>'str'in x&&x.str.trim()).map(x=>({t:x.str.normalize('NFKC').trim(),x:x.transform[4],y:x.transform[5],size:Math.abs(x.transform[3])||x.height,width:x.width||0,font:x.fontName}));
+ // Los encabezados llevan el tramo capítulo.versículo–capítulo.versículo.
+ const head=items.filter(x=>x.y>h-30&&x.size<11.5&&/^[\d.\s–—-]+$/.test(x.t)).sort((a,b)=>a.x-b.x).map(x=>x.t).join(' ');
+ const range=head.match(/(\d+)\s*\.\s*(\d+)\s*[-–—]\s*(?:(\d+)\s*\.\s*)?(\d+)/);
+ let chapter=range?+range[1]:ref.chapter===1&&pageNo===firstPage?1:null;
+ if(chapter===null)return null;
+ const endChapter=range?+(range[3]||range[1]):chapter;
+ if(chapter>ref.chapter||endChapter<ref.chapter)return [];
+ const body=items.filter(x=>x.y<h-30&&x.y>24&&x.size>=7&&x.size<=13.5).sort((a,b)=>b.y-a.y||a.x-b.x);
+ const rows=[];
+ for(const item of body){let row=rows.at(-1);if(!row||Math.abs(row.y-item.y)>3.8){row={y:item.y,items:[]};rows.push(row)}row.items.push(item)}
+ const result=[];let lastMarker=range?+range[2]-1:0;const initial=!range&&chapter===1?items.find(x=>x.size>30&&/^\p{L}$/u.test(x.t)):null;
+ for(const row of rows){
+  const sorted=row.items.sort((a,b)=>a.x-b.x);
+  const main=sorted.filter(x=>x.size>=10.5&&!/^\d+$/.test(x.t));
+  if(!main.length)continue;
+  const numbers=sorted.filter(x=>/^\d{1,3}$/.test(x.t));
+  const cap=numbers.find(x=>x.size>=10.5&&+x.t===chapter+1&&chapter<endChapter);
+  if(cap){chapter++;lastMarker=0}
+  const markers=numbers.filter(x=>x.size<10.5&&+x.t>=1&&+x.t<=176&&+x.t>=lastMarker);
+  if(cap||(!range&&chapter===1&&lastMarker===0&&numbers.some(x=>x.size>=10.5&&+x.t===1)))markers.unshift({t:'1'});
+  if(markers.length)lastMarker=+markers.at(-1).t;
+  if(chapter!==ref.chapter)continue;
+  let words=main.map(x=>x.t).join(' ').replace(/\s+([,.;:!?])/g,'$1');if(initial&&!result.length)words=initial.t+words;
+  result.push({page:pageNo,text:words,markers:[...new Set(markers.map(x=>+x.t))]});
+ }
+ return result;
+}
+async function directRvrExcerpt(ref,serial){
+ const version='RVR1960',record=await pdfStoreGet(version+':file');
+ if(serial!==passageSerial||bibleVersion()!==version||!record?.blob)return null;
+ const doc=await loadBiblePDF(version);
+ if(!doc||doc.numPages!==1720||serial!==passageSerial)return null;
+ let index=biblePdfIndex;
+ if(!index?.chapters?.[chapterKey(ref)]&&!biblePdfBusy){
+  const chapters=await indexBibleOutline(doc).catch(()=>null);
+  if(!chapters||serial!==passageSerial)return null;
+  index={...index,chapters,outline:true,indexed:doc.numPages,total:doc.numPages};biblePdfIndex=index;await pdfStorePut(version+':index',index);
+ }
+ const chapters=index?.chapters?.[chapterKey(ref)]||[];
+ const pages=[...new Set(chapters)].sort((x,y)=>x-y).slice(0,40);
+ if(!pages.length)return null;
+ const rows=[];
+ for(const pageNo of pages){
+  if(serial!==passageSerial||bibleVersion()!==version)return null;
+  const page=await doc.getPage(pageNo),content=await page.getTextContent();
+  const lines=rvrPageRows(content,page.getViewport({scale:1}),ref,pageNo,pages[0]);
+  if(lines)rows.push(...lines);
+ }
+ if(serial!==passageSerial||bibleVersion()!==version)return null;
+ let start=rows.findIndex(r=>r.markers.includes(ref.from));
+ if(start<0)return null;
+ let last=rows.findIndex((r,i)=>i>=start&&r.markers.includes(ref.to));
+ if(last<0)return null;
+ let stop=rows.findIndex((r,i)=>i>last&&r.markers.some(n=>n>ref.to));if(stop<0)stop=rows.length-1;
+ // Incluimos la línea de la marca siguiente, pues puede empezar a mitad de línea.
+ const selected=rows.slice(Math.max(0,start-1),Math.min(rows.length,stop+1));
+ const text=selected.map(r=>(r.markers.length?'['+r.markers.join(', ')+'] ':'')+r.text).join('\n');
+ return text.trim()?{text,page:rows[start].page,doc}:null;
+}
+
 async function selectBibleRef(ref){hideBiblePdf();$('grammarPanel').hidden=true;currentGrammarText='';$('bibleGrammarBtn').hidden=false;selectedRef=ref;passageRef=refKey(ref);$('bibleQuery').value=passageRef;$('bibleLink').href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(passageRef)+'&version='+bibleVersion();$('bibleLink').hidden=false;$('bibleEdit').hidden=false;$('bibleSave').hidden=true;const serial=++passageSerial,version=bibleVersion(),content=$('bibleContent');content.replaceChildren(el('h4','bible-content-title',passageRef),el('p','bible-info','Consultando textos guardados…'));qs('.bible-ref-chip').forEach(b=>b.classList.toggle('selected',b.textContent===passageRef));
  try{const data=await bibleRead(version);if(serial!==passageSerial)return;let value=data.passages?.[passageRef],grouped=false;if(!value){const verses=[];for(let v=ref.from;v<=ref.to;v++){const t=data.verses?.[ref.book+' '+ref.chapter+':'+v];if(t){verses.push(v+' '+t);continue}let group=null;for(let start=Math.max(1,v-5);start<=v&&!group;start++)for(let end=v;end<=Math.min(176,v+5);end++){const g=data.passages?.[ref.book+' '+ref.chapter+':'+start+'-'+end];if(g){group={start,end,g};break}}if(group){verses.push(group.start+'–'+group.end+' '+group.g);v=group.end;grouped=true}else{verses.length=0;break}}if(verses.length)value=verses.join('\n')}
  content.replaceChildren(el('h4','bible-content-title',passageRef),el('p','bible-info',version==='RVR1960'?'Reina-Valera 1960':'Nueva Versión Internacional'));
- currentGrammarText=value||'';if(value)content.append(clickablePassage(value),el('p','bible-info',grouped?'La edición presenta algunos versículos agrupados; se muestra el grupo completo.':'Texto guardado en este dispositivo.'));else{content.append(el('p','bible-info','Buscando el capítulo en tu Biblia PDF guardada…'));await openStoredBible(ref,serial);if(serial===passageSerial&&!$('biblePdfReader').hidden)content.append(el('p','bible-info','Consulta la página de tu PDF. Comprueba el versículo antes de predicar.'));else if(serial===passageSerial)content.append(el('p','bible-info','Integra el paquete de ambas Biblias una sola vez, o importa tu PDF autorizado.'))}
+ currentGrammarText=value||'';if(value)content.append(clickablePassage(value),el('p','bible-info',grouped?'La edición presenta algunos versículos agrupados; se muestra el grupo completo.':'Texto guardado en este dispositivo.'));else{const waiting=el('p','bible-info','Buscando el pasaje en tu Biblia guardada…');content.append(waiting);if(version==='RVR1960'){const excerpt=await directRvrExcerpt(ref,serial).catch(()=>null);if(serial!==passageSerial)return;if(excerpt){waiting.remove();const passage=clickablePassage(excerpt.text);passage.classList.add('bible-pdf-excerpt');content.append(passage,el('p','bible-source-note','Texto extraído de tu PDF RVR1960. Los números entre corchetes están en el margen de la edición; se incluyen líneas cercanas para preservar el contexto. Verifica el inicio y fin exactos del versículo.'));currentGrammarText=excerpt.text;const original=el('button','secondary','Ver página original del PDF');original.type='button';original.onclick=()=>{if(serial===passageSerial)showBiblePdf(excerpt.doc,excerpt.page,'Página original de '+refKey(ref))};content.append(original);return}}await openStoredBible(ref,serial);waiting.remove();if(serial===passageSerial&&!$('biblePdfReader').hidden)content.append(el('p','bible-info','Consulta la página de tu PDF. Comprueba el versículo antes de predicar.'));else if(serial===passageSerial)content.append(el('p','bible-info','Integra el paquete de ambas Biblias una sola vez, o importa tu PDF autorizado.'))}
  }catch{if(serial===passageSerial)content.replaceChildren(el('h4','bible-content-title',passageRef),el('p','bible-info','No se pudo acceder al almacenamiento bíblico. Puedes consultar la versión en Bible Gateway.'))}
 }
 $('bibleFind').onsubmit=e=>{e.preventDefault();const ref=parseRefs($('bibleQuery').value,referenceContext)[0];if(ref)selectBibleRef(ref);else toast('Escribe libro, capítulo y versículo, por ejemplo Juan 3:16.')};
