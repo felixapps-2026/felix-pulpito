@@ -33,7 +33,24 @@ jobs:
           entry="$(find extracted -maxdepth 3 -type f -name index.html -print -quit)"
           test -n "$entry"
           cp -a "$(dirname "$entry")/." site/
+          # El ZIP aporta los iconos y las bibliotecas; los archivos de main son la fuente actual.
+          for file in index.html manifest.json sw.js app.js docx.js style.css; do
+            test -f "$file"
+            cp "$file" "site/$file"
+          done
           test -f site/index.html
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("site/manifest.json").read_text())
+          assert manifest["scope"] == "/felix-pulpito/"
+          assert manifest["start_url"].startswith("/felix-pulpito/")
+          assert "felix-pulpito" in manifest["id"] and manifest["id"] != "./"
+          for icon in manifest["icons"]:
+              assert (Path("site") / icon["src"]).is_file(), icon["src"]
+          assert Path("site/vendor/pdf/pdf.min.mjs").is_file()
+          assert Path("site/vendor/pdf/pdf.worker.min.mjs").is_file()
+          PY
 
       - uses: actions/configure-pages@v5
 
