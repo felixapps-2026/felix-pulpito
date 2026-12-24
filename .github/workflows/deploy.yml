@@ -13,7 +13,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -22,9 +21,18 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Descomprimir aplicacion
+        shell: bash
         run: |
-          mkdir -p site
-          unzip -o felix-pulpito.zip -d site
+          set -eu
+          archive=felix-pulpito.zip
+          if [ ! -f "$archive" ]; then
+            archive=felix-pulpito.zip.zip
+          fi
+          mkdir -p extracted site
+          unzip -oq "$archive" -d extracted
+          entry="$(find extracted -maxdepth 3 -type f -name index.html -print -quit)"
+          test -n "$entry"
+          cp -a "$(dirname "$entry")/." site/
           test -f site/index.html
 
       - uses: actions/configure-pages@v5
