@@ -37,3 +37,5 @@
 @media(max-width:640px){.paper.didactic-cards{padding:0 2px}.paper.didactic-cards>.main-point{padding:.6em 14px}.bible-panel .bible-pdf-canvas{max-height:33vh}}
 
 .morph-table{display:grid;gap:.45rem;margin-top:.7rem}.morph-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:4px;align-items:center;border-top:1px solid var(--line,#cbd5e1);padding-top:5px}.morph-word{overflow-wrap:anywhere}.morph-row select,.morph-row input{width:100%;min-width:0;font-size:12px;padding:6px}.morph-row input{grid-column:1/-1}.grammar-summary{cursor:pointer;line-height:1.4;color:inherit;font-weight:700}.grammar-panel textarea{width:100%;box-sizing:border-box}.main-point{background:var(--point-color)!important;color:var(--point-ink)!important}
+
+.bible-browse{margin:.5rem 0}.bible-browse summary{cursor:pointer;font-weight:650}.bible-browse form{display:grid;gap:.4rem;margin:.6rem 0}.bible-browse input,.bible-browse select{width:100%;min-width:0;box-sizing:border-box}
